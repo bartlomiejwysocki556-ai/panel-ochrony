@@ -1,0 +1,7 @@
+{
+  "name": "panel-ochrony-discord",
+  "version": "1.0.0",
+  "dependencies": {
+    "@discord/embedded-app-sdk": "^1.3.0"
+  }
+}

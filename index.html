@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Ochrony - Wymogi Awansu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: #0b0d12; color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .tablet { width: 100%; max-width: 960px; background: linear-gradient(145deg, #12161f 0%, #0d1017 100%); border: 1px solid #232a3b; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); overflow: hidden; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; background: #161b26; border-bottom: 1px solid #232a3b; }
+    .topbar-title { font-weight: 700; letter-spacing: 1px; font-size: 14px; color: #94a3b8; }
+    .badge-role { background: #1e293b; color: #38bdf8; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; border: 1px solid #0284c7; }
+    .badge-admin { background: #3f1d2e; color: #f43f5e; border-color: #e11d48; }
+    .admin-bar { background: #1a202e; padding: 12px 22px; border-bottom: 1px solid #262f42; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .admin-bar select, .admin-bar input { background: #0f131a; border: 1px solid #2d3748; color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 13px; }
+    .content { padding: 24px; }
+    .profile-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+    .user-info { display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 54px; height: 54px; border-radius: 50%; border: 2px solid #38bdf8; object-fit: cover; background: #1e293b; }
+    .user-name { font-size: 20px; font-weight: 700; color: #fff; }
+    .rank-flow { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px; color: #94a3b8; }
+    .rank-pill { background: #1e293b; padding: 3px 8px; border-radius: 4px; color: #e2e8f0; font-weight: 600; }
+    .rank-next { color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
+    .progress-section { background: #151a24; border: 1px solid #232a3b; padding: 16px 20px; border-radius: 10px; margin-bottom: 22px; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .progress-bar-bg { width: 100%; height: 10px; background: #0b0e14; border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); width: 0%; transition: width 0.3s ease; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .card { background: #151a24; border: 1px solid #232a3b; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s; }
+    .card.done { border-color: #10b981; background: rgba(16, 185, 129, 0.05); }
+    .card-title { font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card-val { font-size: 22px; font-weight: 700; color: #fff; margin: 10px 0; }
+    .card-val span { font-size: 14px; color: #64748b; font-weight: 400; }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .btn { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 14px; transition: 0.15s; }
+    .btn:hover { background: #334155; }
+    .btn-save { background: #0284c7; border-color: #0369a1; padding: 10px 24px; font-size: 14px; }
+    .btn-save:hover { background: #0369a1; }
+    .btn-exam { width: 100%; padding: 8px; }
+    .btn-exam.passed { background: #059669; border-color: #10b981; }
+    .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 16px; border-top: 1px solid #232a3b; font-size: 12px; color: #64748b; }
+    .hidden { display: none !important; }
+    #status { color: #38bdf8; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<div class="tablet">
+  <div class="topbar">
+    <div class="topbar-title">SYSTEM KADR OCHRONY // WYMOGI AWANSU</div>
+    <div id="roleBadge" class="badge-role">ŁADOWANIE...</div>
+  </div>
+
+  <div id="adminBar" class="admin-bar hidden">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <label style="font-size:12px; color:#94a3b8;">Pracownik:</label>
+      <select id="userSelect"></select>
+      <label style="font-size:12px; color:#94a3b8;">Obecny stopień:</label>
+      <input type="text" id="inputRanga" placeholder="np. OCHRONIARZ" />
+      <label style="font-size:12px; color:#94a3b8;">Awans na:</label>
+      <input type="text" id="inputAwans" placeholder="np. STARSZY OCHRONIARZ" />
+    </div>
+    <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+      <input type="checkbox" id="checkZarzad" /> Uprawnienia Zarządu
+    </label>
+  </div>
+
+  <div class="content">
+    <div class="profile-header">
+      <div class="user-info">
+        <img id="avatarImg" class="avatar" src="" alt="Avatar" />
+        <div>
+          <div id="displayName" class="user-name">Łączenie z Discord...</div>
+          <div class="rank-flow">
+            <span id="displayRanga" class="rank-pill">OCHRONIARZ</span>
+            <span>➔</span>
+            <span id="displayAwans" class="rank-pill rank-next">DOŚWIADCZONY OCHRONIARZ</span>
+          </div>
+        </div>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-top">
+        <span>POSTĘP DO AWANSU</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progressFill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="grid" id="tasksGrid"></div>
+
+    <div id="saveFooter" class="footer hidden">
+      <span>Tryb edycji zarządu aktywny</span>
+      <button id="saveBtn" class="btn btn-save">ZAPISZ ZMIANY</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  const sdkPkg = '@discord/embedded-app-sdk@1.3.0';
+  const supaPkg = '@supabase/supabase-js@2';
+  const esmBase = ['https://esm', 'sh'].join('.');
+  const { DiscordSDK } = await import(`${esmBase}/${sdkPkg}`);
+  const { createClient } = await import(`${esmBase}/${supaPkg}`);
+
+  const SUPABASE_URL = ['https://iyutvzooeslrmshmdayh', 'supabase', 'co'].join('.');
+  const SUPABASE_KEY = 'sb_publishable_KWuX7GDHOnNCOozSlzTCAA_d_g26Y9S';
+  const CLIENT_ID    = '1584176768968040540';
+  const MASTER_ID    = '1298655747382710385';
+
+  const LIMITS = {
+    czas_sluzby:  { label: 'Czas służby (godz.)', max: 15 },
+    treningi_asg: { label: 'Treningi ASG',        max: 3 },
+    oprowadzenia: { label: 'Oprowadzenia nowych', max: 4 },
+    przeszukania: { label: 'Przeszukania osób',   max: 10 },
+    szkolenia:    { label: 'Szkolenia firmowe',   max: 2 }
+  };
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+  const cdnBase = ['https://cdn', 'discordapp', 'com'].join('.');
+  let allUsers = [];
+  let activeUser = null;
+  let isAdmin = false;
+
+  async function init() {
+    try {
+      const discordSdk = new DiscordSDK(CLIENT_ID);
+      await discordSdk.ready();
+
+      const { code } = await discordSdk.commands.authorize({
+        client_id: CLIENT_ID,
+        response_type: 'code',
+        state: '',
+        prompt: 'none',
+        scope: ['identify']
+      });
+
+      const res = await fetch('/api/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      const { access_token } = await res.json();
+      const auth = await discordSdk.commands.authenticate({ access_token });
+
+      const me = auth.user;
+      const avatar = me.avatar
+        ? `${cdnBase}/avatars/${me.id}/${me.avatar}.png`
+        : `${cdnBase}/embed/avatars/0.png`;
+
+      await registerOrFetchUser(me.id, me.global_name || me.username, avatar);
+    } catch (err) {
+      document.getElementById('status').textContent = 'Tryb podglądu poza Discordem';
+      await registerOrFetchUser(MASTER_ID, 'Szef Ochrony (Podgląd)', `${cdnBase}/embed/avatars/0.png`);
+    }
+  }
+
+  async function registerOrFetchUser(id, nick, avatar) {
+    let { data: existing } = await supabase.from('pracownicy').select('*').eq('discord_id', id).single();
+
+    if (!existing) {
+      const newUser = {
+        discord_id: id,
+        nick: nick,
+        avatar_url: avatar,
+        czy_zarzad: id === MASTER_ID
+      };
+      const { data } = await supabase.from('pracownicy').insert(newUser).select().single();
+      existing = data;
+    } else if (id === MASTER_ID && !existing.czy_zarzad) {
+      await supabase.from('pracownicy').update({ czy_zarzad: true }).eq('discord_id', id);
+      existing.czy_zarzad = true;
+    }
+
+    isAdmin = existing.czy_zarzad || id === MASTER_ID;
+    const badge = document.getElementById('roleBadge');
+    badge.textContent = isAdmin ? 'ZARZĄD OCHRONY' : 'PRACOWNIK';
+    if (isAdmin) badge.classList.add('badge-admin');
+
+    if (isAdmin) {
+      const { data: list } = await supabase.from('pracownicy').select('*').order('nick');
+      allUsers = list || [existing];
+      setupAdminBar(existing.discord_id);
+    } else {
+      allUsers = [existing];
+    }
+
+    selectUser(existing);
+  }
+
+  function setupAdminBar(defaultId) {
+    document.getElementById('adminBar').classList.remove('hidden');
+    document.getElementById('saveFooter').classList.remove('hidden');
+    const sel = document.getElementById('userSelect');
+    sel.innerHTML = '';
+    allUsers.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u.discord_id;
+      opt.textContent = `${u.nick} (${u.ranga})`;
+      if (u.discord_id === defaultId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => {
+      const found = allUsers.find(u => u.discord_id === sel.value);
+      if (found) selectUser(found);
+    };
+  }
+
+  function selectUser(user) {
+    activeUser = { ...user };
+    document.getElementById('avatarImg').src = activeUser.avatar_url || '';
+    document.getElementById('displayName').textContent = activeUser.nick;
+    document.getElementById('displayRanga').textContent = activeUser.ranga;
+    document.getElementById('displayAwans').textContent = activeUser.awans_na;
+
+    if (isAdmin) {
+      document.getElementById('inputRanga').value = activeUser.ranga;
+      document.getElementById('inputAwans').value = activeUser.awans_na;
+      document.getElementById('checkZarzad').checked = activeUser.czy_zarzad;
+    }
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const grid = document.getElementById('tasksGrid');
+    grid.innerHTML = '';
+    let completed = 0;
+    const totalTasks = Object.keys(LIMITS).length + 1;
+
+    for (const [key, info] of Object.entries(LIMITS)) {
+      const val = activeUser[key] || 0;
+      const done = val >= info.max;
+      if (done) completed++;
+
+      const card = document.createElement('div');
+      card.className = `card ${done ? 'done' : ''}`;
+      const btns = isAdmin
+        ? `<div class="controls"><button class="btn" data-key="${key}" data-delta="-1">-</button><button class="btn" data-key="${key}" data-delta="1">+</button></div>`
+        : '';
+      card.innerHTML = `<div class="card-title">${info.label}</div><div class="card-val">${val} <span>/ ${info.max}</span></div>${btns}`;
+      grid.appendChild(card);
+    }
+
+    if (activeUser.egzamin) completed++;
+    const examCard = document.createElement('div');
+    examCard.className = `card ${activeUser.egzamin ? 'done' : ''}`;
+    const examBtn = isAdmin
+      ? `<button id="toggleExam" class="btn btn-exam ${activeUser.egzamin ? 'passed' : ''}">${activeUser.egzamin ? 'Cofnij zaliczenie' : 'Zalicz egzamin'}</button>`
+      : '';
+    examCard.innerHTML = `<div class="card-title">Egzamin awansowy</div><div class="card-val">${activeUser.egzamin ? 'ZDANY' : 'NIEZDANY'}</div>${examBtn}`;
+    grid.appendChild(examCard);
+
+    const pct = Math.round((completed / totalTasks) * 100);
+    document.getElementById('progressPercent').textContent = `${pct}%`;
+    document.getElementById('progressFill').style.width = `${pct}%`;
+
+    if (isAdmin) {
+      grid.querySelectorAll('button[data-key]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.key;
+          const d = parseInt(btn.dataset.delta);
+          activeUser[k] = Math.max(0, (activeUser[k] || 0) + d);
+          renderTasks();
+        };
+      });
+      document.getElementById('toggleExam').onclick = () => {
+        activeUser.egzamin = !activeUser.egzamin;
+        renderTasks();
+      };
+    }
+  }
+
+  document.getElementById('saveBtn').onclick = async () => {
+    const status = document.getElementById('status');
+    status.textContent = 'Zapisywanie...';
+
+    activeUser.ranga = document.getElementById('inputRanga').value.toUpperCase() || activeUser.ranga;
+    activeUser.awans_na = document.getElementById('inputAwans').value.toUpperCase() || activeUser.awans_na;
+    activeUser.czy_zarzad = document.getElementById('checkZarzad').checked;
+
+    const { error } = await supabase.from('pracownicy').update({
+      ranga: activeUser.ranga,
+      awans_na: activeUser.awans_na,
+      czy_zarzad: activeUser.czy_zarzad,
+      egzamin: activeUser.egzamin,
+      czas_sluzby: activeUser.czas_sluzby,
+      treningi_asg: activeUser.treningi_asg,
+      oprowadzenia: activeUser.oprowadzenia,
+      przeszukania: activeUser.przeszukania,
+      szkolenia: activeUser.szkolenia
+    }).eq('discord_id', activeUser.discord_id);
+
+    if (!error) {
+      const idx = allUsers.findIndex(u => u.discord_id === activeUser.discord_id);
+      if (idx !== -1) allUsers[idx] = { ...activeUser };
+      selectUser(activeUser);
+      status.textContent = 'Zapisano w bazie!';
+      setTimeout(() => status.textContent = '', 2500);
+    } else {
+      status.textContent = 'Błąd zapisu!';
+    }
+  };
+
+  init();
+</script>
+</body>
+</html>
